@@ -15,6 +15,6 @@ Antes da primeira publicação Android BETA, configure os quatro segredos de Act
 
 ## Linux
 
-O ZIP Linux feito no Windows pode perder permissões de execução. Após extrair, execute `sudo chmod 755 multihunt chrome_crashpad_handler` e `sudo chmod 4755 chrome-sandbox` na pasta extraída. Feche a instalação que já estiver aberta antes de iniciar o BETA, pois a licença aceita uma sessão ativa por conta.
+O ZIP Linux feito no Windows pode perder permissões de execução. Após extrair, execute `chmod 755 multihunt chrome_crashpad_handler`, `sudo chown root:root chrome-sandbox` e `sudo chmod 4755 chrome-sandbox` na pasta extraída. Feche a instalação que já estiver aberta antes de iniciar o BETA, pois a licença aceita uma sessão ativa por conta.
 
 Os arquivos beta são públicos para download. Não inclua credenciais ou dados de contas nas Releases.
