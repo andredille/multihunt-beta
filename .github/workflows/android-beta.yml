@@ -1,0 +1,75 @@
+name: Publicar Android BETA
+on:
+  push:
+    branches: [upload-beta-android]
+permissions:
+  contents: write
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: upload-beta-android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Preparar assinatura beta
+        env:
+          KEYSTORE: ${{ secrets.MULTIHUNT_BETA_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.MULTIHUNT_BETA_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.MULTIHUNT_BETA_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.MULTIHUNT_BETA_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE" && test -n "$STORE_PASSWORD" && test -n "$KEY_PASSWORD" && test -n "$KEY_ALIAS" || {
+            echo 'Configure os quatro segredos MULTIHUNT_BETA_KEY* antes de publicar APKs beta.'; exit 1;
+          }
+          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/beta.p12"
+          {
+            echo "MULTIHUNT_KEYSTORE_PATH=$RUNNER_TEMP/beta.p12"
+            echo "MULTIHUNT_KEYSTORE_PASSWORD=$STORE_PASSWORD"
+            echo "MULTIHUNT_KEY_PASSWORD=$KEY_PASSWORD"
+            echo "MULTIHUNT_KEY_ALIAS=$KEY_ALIAS"
+          } >> "$GITHUB_ENV"
+      - name: Compilar APK beta
+        working-directory: android
+        run: |
+          set -euo pipefail
+          VER=$(tr -d '[:space:]' < ../VERSION)
+          [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease -PmhVersion="$VER"
+          mkdir -p ../files
+          cp app/build/outputs/apk/release/app-release.apk "../files/MultiHunt-BETA-$VER.apk"
+      - name: Criar manifesto beta
+        run: |
+          set -euo pipefail
+          VER=$(tr -d '[:space:]' < VERSION)
+          IFS=. read -r A B C <<< "$VER"
+          CODE=$((A * 10000 + B * 100 + C))
+          APK="files/MultiHunt-BETA-$VER.apk"
+          BASE="https://github.com/$GITHUB_REPOSITORY/releases/download/android-v$VER"
+          jq -n --arg v "$VER" --argjson c "$CODE" --rawfile notes NOTES.md \
+            --arg u "$BASE/MultiHunt-BETA-$VER.apk" \
+            --arg s "$(sha256sum "$APK" | cut -d' ' -f1)" \
+            '{channel:"beta",platform:"android",version:$v,versionCode:$c,notes:$notes,apkUrl:$u,apkSha256:$s}' > files/manifest.json
+          (cd files && sha256sum "MultiHunt-BETA-$VER.apk" manifest.json > SHA256SUMS.txt)
+      - name: Criar release de teste
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VER=$(tr -d '[:space:]' < VERSION)
+          gh release create "android-v$VER" files/* --repo "$GITHUB_REPOSITORY" --target main \
+            --title "MultiHunt BETA Android $VER" --notes-file NOTES.md --prerelease --latest=false
+      - name: Limpar ramo de envio
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -f "$RUNNER_TEMP/beta.p12"
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/upload-beta-android" || true
+
