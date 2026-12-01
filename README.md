@@ -1,0 +1,15 @@
+# MultiHunt BETA
+
+Este repositório público distribui versões **de teste** do MultiHunt. Instale apenas se quiser testar recursos em desenvolvimento.
+
+- As Releases `windows-vX.Y.Z` contêm o executável Windows BETA, o pacote de atualização e `manifest.json`. O app Windows/Linux BETA consulta essas Releases para atualizar o pacote do aplicativo.
+- As Releases `android-vX.Y.Z` contêm o APK BETA e `manifest.json`. O Android BETA é um aplicativo separado (`br.multihunt.app.beta`) e consulta somente essas Releases.
+- O aplicativo BETA mostra **BETA** no nome e na interface. Seus dados locais são separados da instalação Windows estável.
+- Este repositório não chama o webhook de versões do site e não publica no repositório de produção.
+- A publicação para todos os usuários ocorre somente após autorização expressa do responsável, por um processo separado em `andredille/multihunt-releases`.
+
+## Assinatura do Android
+
+Antes da primeira publicação Android BETA, configure os quatro segredos de Actions: `MULTIHUNT_BETA_KEYSTORE_BASE64`, `MULTIHUNT_BETA_KEYSTORE_PASSWORD`, `MULTIHUNT_BETA_KEY_PASSWORD` e `MULTIHUNT_BETA_KEY_ALIAS`. Preserve a mesma chave entre versões; caso contrário, o Android não instalará uma beta sobre outra.
+
+Os arquivos beta são públicos para download. Não inclua credenciais ou dados de contas nas Releases.
