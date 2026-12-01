@@ -17,7 +17,7 @@ jobs:
           VER=$(tr -d '[:space:]' < VERSION)
           SHELL_VER=$(tr -d '[:space:]' < SHELL_VERSION)
           MIN=$(tr -d '[:space:]' < MIN_SHELL)
-          [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]
           test -f files/MultiHunt-BETA.exe
           test -f "files/MultiHunt-$VER.bundle.json"
           BASE="https://github.com/$GITHUB_REPOSITORY/releases/download/windows-v$VER"
