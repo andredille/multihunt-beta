@@ -2,7 +2,8 @@
 
 Este repositório público distribui versões **de teste** do MultiHunt. Instale apenas se quiser testar recursos em desenvolvimento.
 
-- As Releases `windows-vX.Y.Z` contêm o executável Windows BETA, o pacote de atualização e `manifest.json`. O app Windows/Linux BETA consulta essas Releases para atualizar o pacote do aplicativo.
+- As Releases `windows-vX.Y.Z` contêm o executável Windows BETA, o pacote de atualização e `manifest.json`. O app Windows BETA consulta essas Releases ao abrir.
+- As Releases `linux-vX.Y.Z` contêm o pacote Linux BETA, o pacote de atualização e `manifest.json`. O app Linux BETA atualiza o pacote do aplicativo por esse canal; mudanças no programa base exigem reinstalar o ZIP Linux.
 - As Releases `android-vX.Y.Z` contêm o APK BETA e `manifest.json`. O Android BETA é um aplicativo separado (`br.multihunt.app.beta`) e consulta somente essas Releases.
 - O aplicativo BETA mostra **BETA** no nome e na interface. Seus dados locais são separados da instalação Windows estável.
 - Este repositório não chama o webhook de versões do site e não publica no repositório de produção.
