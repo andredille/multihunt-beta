@@ -16,7 +16,10 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Modo de validação
+        run: if [ -f DRY_RUN ]; then echo "DRY=1" >> "$GITHUB_ENV"; else echo "DRY=0" >> "$GITHUB_ENV"; fi
       - name: Preparar assinatura beta
+        if: env.DRY == '0'
         env:
           KEYSTORE: ${{ secrets.MULTIHUNT_BETA_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.MULTIHUNT_BETA_KEYSTORE_PASSWORD }}
@@ -39,17 +42,25 @@ jobs:
         run: |
           set -euo pipefail
           VER=$(tr -d '[:space:]' < ../VERSION)
-          [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease -PmhVersion="$VER"
           mkdir -p ../files
           cp app/build/outputs/apk/release/app-release.apk "../files/MultiHunt-BETA-$VER.apk"
+      - name: Guardar APK de validação
+        if: env.DRY == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-beta-validacao
+          path: files/*.apk
+          retention-days: 3
       - name: Criar manifesto beta
+        if: env.DRY == '0'
         run: |
           set -euo pipefail
           VER=$(tr -d '[:space:]' < VERSION)
-          IFS=. read -r A B C <<< "$VER"
-          CODE=$((A * 10000 + B * 100 + C))
+          IFS=. read -r A B C D <<< "$VER"
+          CODE=$(( ((A * 100 + B) * 1000 + C) * 1000 + D ))
           APK="files/MultiHunt-BETA-$VER.apk"
           BASE="https://github.com/$GITHUB_REPOSITORY/releases/download/android-v$VER"
           jq -n --arg v "$VER" --argjson c "$CODE" --rawfile notes NOTES.md \
@@ -58,6 +69,7 @@ jobs:
             '{channel:"beta",platform:"android",version:$v,versionCode:$c,notes:$notes,apkUrl:$u,apkSha256:$s}' > files/manifest.json
           (cd files && sha256sum "MultiHunt-BETA-$VER.apk" manifest.json > SHA256SUMS.txt)
       - name: Criar release de teste
+        if: env.DRY == '0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
