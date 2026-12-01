@@ -78,7 +78,7 @@ jobs:
           gh release create "android-v$VER" files/* --repo "$GITHUB_REPOSITORY" --target main \
             --title "MultiHunt BETA Android $VER" --notes-file NOTES.md --prerelease --latest=false
       - name: Limpar ramo de envio
-        if: always()
+        if: success()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
